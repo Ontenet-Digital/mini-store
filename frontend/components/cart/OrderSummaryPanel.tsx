@@ -1,61 +1,102 @@
-import { ShieldCheck, CreditCard } from "lucide-react";
-import { formatPrice } from "@/lib/utils";
-import Button from "@/components/ui/Button";
+"use client";
+
+import Link from "next/link";
+import { ArrowRight, ShieldCheck } from "lucide-react";
+import { useCartStore } from "@/store/cartStore";
+import { cn, formatCurrency } from "@/lib/utils";
 
 interface OrderSummaryPanelProps {
-  subtotal: number;
-  onCheckout: () => void;
-  loading?: boolean;
-  disabled?: boolean;
+  className?: string;
 }
 
-export default function OrderSummaryPanel({
-  subtotal,
-  onCheckout,
-  loading,
-  disabled,
-}: OrderSummaryPanelProps) {
+export function OrderSummaryPanel({ className }: OrderSummaryPanelProps) {
+  const subtotal = useCartStore((state) => state.subtotal());
+  const totalItems = useCartStore((state) => state.totalItems());
+  const isEmpty = totalItems === 0;
+
   return (
-    <div className="bg-[--bg-muted] rounded-2xl p-6 space-y-4 sticky top-24">
-      <h2 className="font-inter text-base font-semibold text-[--text-primary]">
+    <div
+      className={cn(
+        "rounded-2xl border border-[var(--border)] bg-[var(--bg-muted)] p-6 sm:p-8",
+        className
+      )}
+    >
+      <h2 className="mb-6 font-inter text-lg font-semibold text-[var(--text-primary)]">
         Order Summary
       </h2>
 
-      <div className="space-y-3 text-sm">
-        <div className="flex justify-between text-[--text-secondary]">
-          <span>Subtotal</span>
-          <span className="font-medium text-[--text-primary]">
-            {formatPrice(subtotal)}
-          </span>
+      <dl className="space-y-4">
+        <div className="flex items-center justify-between">
+          <dt className="font-inter text-sm text-[var(--text-secondary)]">
+            Subtotal
+          </dt>
+          <dd className="font-inter text-sm font-medium tabular-nums text-[var(--text-primary)]">
+            {formatCurrency(subtotal)}
+          </dd>
         </div>
-        <div className="flex justify-between text-[--text-secondary]">
-          <span>Shipping</span>
-          <span className="text-green-600 font-medium">Free</span>
-        </div>
-        <div className="flex justify-between text-[--text-secondary]">
-          <span>Tax</span>
-          <span>Calculated at checkout</span>
-        </div>
-        <div className="pt-3 border-t border-[--border] flex justify-between font-semibold text-[--text-primary]">
-          <span>Total</span>
-          <span>{formatPrice(subtotal)}</span>
-        </div>
-      </div>
 
-      <Button
-        variant="primary"
-        size="lg"
-        onClick={onCheckout}
-        disabled={disabled || loading}
-        className="w-full gap-2"
-      >
-        <CreditCard size={16} />
-        {loading ? "Preparing checkout…" : "Secure Checkout →"}
-      </Button>
+        <div className="flex items-center justify-between">
+          <dt className="font-inter text-sm text-[var(--text-secondary)]">
+            Shipping
+          </dt>
+          <dd className="font-inter text-sm font-medium text-[var(--success)]">
+            Free
+          </dd>
+        </div>
 
-      <div className="flex items-center justify-center gap-1.5 text-xs text-[--text-muted]">
-        <ShieldCheck size={12} className="text-[--stripe-blue]" />
-        <span>Secured by Stripe</span>
+        <div className="flex items-center justify-between">
+          <dt className="font-inter text-sm text-[var(--text-secondary)]">
+            Tax
+          </dt>
+          <dd className="font-inter text-sm text-[var(--text-muted)]">
+            Calculated at checkout
+          </dd>
+        </div>
+
+        <div className="border-t border-[var(--border)] pt-4">
+          <div className="flex items-center justify-between">
+            <dt className="font-inter text-base font-semibold text-[var(--text-primary)]">
+              Total
+            </dt>
+            <dd className="font-inter text-xl font-semibold tabular-nums text-[var(--text-primary)]">
+              {formatCurrency(subtotal)}
+            </dd>
+          </div>
+        </div>
+      </dl>
+
+      <div className="mt-8 space-y-4">
+        {isEmpty ? (
+          <button
+            type="button"
+            disabled
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] font-inter text-sm font-semibold text-[var(--accent-text)] opacity-50"
+          >
+            Proceed to Checkout
+            <ArrowRight className="size-4" />
+          </button>
+        ) : (
+          <Link
+            href="/checkout"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] font-inter text-sm font-semibold text-[var(--accent-text)] transition-all hover:bg-[var(--accent-hover)] active:scale-[0.98]"
+          >
+            Secure Checkout
+            <ArrowRight className="size-4" />
+          </Link>
+        )}
+
+        <div className="flex flex-col items-center gap-2 pt-1">
+          <div className="flex items-center gap-1.5 font-inter text-xs text-[var(--text-muted)]">
+            <ShieldCheck className="size-3.5 text-[var(--success)]" />
+            <span>Secure checkout powered by</span>
+            <span
+              className="font-semibold text-[var(--stripe-blue)]"
+              aria-label="Stripe"
+            >
+              Stripe
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );

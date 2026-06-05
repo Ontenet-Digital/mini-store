@@ -1,33 +1,26 @@
 import Link from "next/link";
 
-export default function Footer() {
+export function Footer() {
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="border-t border-[--border] bg-[--bg-base] mt-auto">
-      <div className="max-w-content mx-auto px-4 sm:px-8 lg:px-16 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p className="font-playfair text-sm font-bold text-[--text-primary]">
-          MiniStore
+    <footer className="mt-auto border-t border-[var(--border)] bg-[var(--bg-base)]">
+      <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row sm:px-8 lg:px-16">
+        <p className="font-inter text-sm text-[var(--text-muted)]">
+          © {year} Mini Store. All rights reserved.
         </p>
-        <p className="text-xs text-[--text-muted]">
-          © {new Date().getFullYear()} MiniStore. Portfolio project.
-        </p>
-        <nav className="flex items-center gap-4">
+        <nav className="flex items-center gap-6">
           <Link
             href="/products"
-            className="text-xs text-[--text-muted] hover:text-[--text-primary] transition-colors"
+            className="font-inter text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
           >
             Shop
           </Link>
           <Link
             href="/orders"
-            className="text-xs text-[--text-muted] hover:text-[--text-primary] transition-colors"
+            className="font-inter text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
           >
             Orders
-          </Link>
-          <Link
-            href="/cart"
-            className="text-xs text-[--text-muted] hover:text-[--text-primary] transition-colors"
-          >
-            Cart
           </Link>
         </nav>
       </div>

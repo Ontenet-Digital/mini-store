@@ -17,24 +17,38 @@ export interface Product {
   category: Category;
 }
 
-export interface CartItem {
-  productId: number;
-  slug: string;
-  name: string;
-  price: number;
-  imageUrl: string;
-  quantity: number;
-}
+export type OrderStatus = "pending" | "paid" | "failed" | "refunded";
 
 export interface Order {
   id: number;
   stripe_session_id: string;
   customer_email: string;
-  status: "pending" | "paid" | "failed" | "refunded";
+  status: OrderStatus;
   total: string;
   currency: string;
   created_at: string;
   items?: OrderItem[];
+}
+
+export interface OrderSummary {
+  id: number;
+  stripe_session_id: string;
+  status: OrderStatus;
+  total: string;
+  created_at: string;
+  items_count: number;
+}
+
+export interface OrderDetailResponse {
+  order: {
+    id: number;
+    status: OrderStatus;
+    total: string;
+    currency: string;
+    customer_email: string | null;
+    created_at: string;
+  };
+  items: OrderItem[];
 }
 
 export interface OrderItem {
@@ -43,4 +57,28 @@ export interface OrderItem {
   unit_price: string;
   quantity: number;
   line_total: string;
+}
+
+export interface CartItem {
+  productId: number;
+  slug: string;
+  name: string;
+  price: number;
+  imageUrl: string;
+  quantity: number;
+  categoryName?: string;
+}
+
+export interface CheckoutOrder {
+  id: number;
+  status: "pending" | "paid" | "failed" | "refunded";
+  total: string;
+  currency: string;
+  customer_email: string;
+  created_at: string;
+}
+
+export interface CheckoutSessionDetails {
+  order: CheckoutOrder;
+  items: OrderItem[];
 }

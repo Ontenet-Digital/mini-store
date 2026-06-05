@@ -1,44 +1,34 @@
-/**
- * Format a price value (string or number) as USD currency.
- */
-export function formatPrice(value: string | number): string {
-  const num = typeof value === "string" ? parseFloat(value) : value;
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+
+export function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
-    minimumFractionDigits: 2,
-  }).format(num);
+  }).format(amount);
 }
 
-/**
- * Truncate a string to a max length, appending "…" if needed.
- */
-export function truncate(str: string, max: number): string {
-  return str.length > max ? str.slice(0, max).trimEnd() + "…" : str;
+export function formatPrice(price: string | number): string {
+  const amount = typeof price === "string" ? parseFloat(price) : price
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(amount)
 }
 
-/**
- * Combine class names, filtering out falsy values.
- */
-export function cn(...classes: (string | undefined | null | false)[]): string {
-  return classes.filter(Boolean).join(" ");
+export function truncateSessionId(sessionId: string): string {
+  if (sessionId.length <= 20) return sessionId
+  return `${sessionId.slice(0, 14)}…${sessionId.slice(-6)}`
 }
 
-/**
- * Format a date string to a human-readable format.
- */
-export function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", {
-    year: "numeric",
+export function formatOrderDate(dateString: string): string {
+  return new Intl.DateTimeFormat("en-US", {
     month: "long",
     day: "numeric",
-  });
-}
-
-/**
- * Truncate a Stripe session ID for display.
- */
-export function truncateSessionId(id: string): string {
-  if (id.length <= 16) return id;
-  return id.slice(0, 8) + "…" + id.slice(-6);
+    year: "numeric",
+  }).format(new Date(dateString))
 }

@@ -1,96 +1,86 @@
 "use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingCart } from "lucide-react";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import type { Product } from "@/lib/types";
-import { formatPrice } from "@/lib/utils";
+import { cn, formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
-import { useToast } from "@/components/ui/Toast";
-import Badge from "@/components/ui/Badge";
 
 interface ProductCardProps {
   product: Product;
 }
 
-export default function ProductCard({ product }: ProductCardProps) {
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const [adding, setAdding] = useState(false);
-  const addItem = useCartStore((s) => s.addItem);
-  const { showToast } = useToast();
+export function ProductCard({ product }: ProductCardProps) {
+  const router = useRouter();
+  const addItem = useCartStore((state) => state.addItem);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setAdding(true);
-    addItem(product, 1);
-    showToast(`${product.name} added to cart`, "success");
-    setTimeout(() => setAdding(false), 600);
+    addItem(product);
+    toast.success("Added to cart", {
+      description: `${product.name} has been added to your cart.`,
+    });
+  };
+
+  const handleCardClick = () => {
+    router.push(`/products/${product.slug}`);
   };
 
   return (
-    <Link href={`/products/${product.slug}`} className="group block">
-      <div className="bg-white rounded-2xl border border-[--border] shadow-card hover:shadow-card-hover transition-all duration-300 overflow-hidden hover:-translate-y-0.5">
-        {/* Image */}
-        <div className="relative aspect-[4/3] overflow-hidden bg-[--bg-muted]">
-          {!imageLoaded && (
-            <div className="absolute inset-0 skeleton-shimmer" />
-          )}
-          <Image
-            src={product.image_url}
-            alt={product.name}
-            fill
-            className={cn(
-              "object-cover transition-transform duration-500 group-hover:scale-105",
-              imageLoaded ? "opacity-100" : "opacity-0"
-            )}
-            onLoad={() => setImageLoaded(true)}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          />
-          {/* Category badge */}
-          <div className="absolute top-3 right-3">
-            <Badge variant="category">{product.category.name}</Badge>
-          </div>
-          {/* Out of stock overlay */}
-          {product.stock === 0 && (
-            <div className="absolute inset-0 bg-white/60 flex items-center justify-center">
-              <span className="text-xs font-semibold text-[--text-muted] uppercase tracking-wider">
-                Out of Stock
-              </span>
-            </div>
-          )}
-          {/* Add to cart hover button */}
-          {product.stock > 0 && (
-            <div className="absolute bottom-3 inset-x-3 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-200">
-              <button
-                onClick={handleAddToCart}
-                disabled={adding}
-                className="w-full flex items-center justify-center gap-2 bg-[--accent] text-white text-xs font-semibold py-2.5 px-4 rounded-xl hover:bg-[--accent-hover] active:scale-95 transition-all duration-150 shadow-md disabled:opacity-70"
-              >
-                <ShoppingCart size={13} />
-                {adding ? "Added!" : "Add to Cart"}
-              </button>
-            </div>
-          )}
-        </div>
+    <article
+      role="link"
+      tabIndex={0}
+      onClick={handleCardClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleCardClick();
+        }
+      }}
+      className={cn(
+        "group relative cursor-pointer overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] shadow-card",
+        "transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card-hover"
+      )}
+    >
+      <div className="relative aspect-[4/3] overflow-hidden bg-[var(--bg-muted)]">
+        <Image
+          src={product.image_url}
+          alt={product.name}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        <span className="absolute right-3 top-3 inline-flex items-center rounded-full bg-[var(--badge-bg)] px-2.5 py-0.5 text-xs font-medium text-[var(--badge-text)]">
+          {product.category.name}
+        </span>
+      </div>
 
-        {/* Info */}
-        <div className="p-4">
-          <p className="text-xs text-[--text-muted] uppercase tracking-wide mb-1">
-            {product.category.name}
-          </p>
-          <h3 className="font-inter text-sm font-medium text-[--text-primary] leading-snug line-clamp-2 mb-2">
-            {product.name}
-          </h3>
-          <p className="font-inter text-base font-semibold text-price">
-            {formatPrice(product.price)}
-          </p>
+      <div className="relative p-5 pb-16 sm:pb-5 sm:group-hover:pb-16">
+        <Link
+          href={`/products/${product.slug}`}
+          onClick={(e) => e.stopPropagation()}
+          className="font-inter text-base font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--text-secondary)]"
+        >
+          {product.name}
+        </Link>
+        <p className="mt-1 font-inter text-xl font-semibold text-price">
+          {formatPrice(product.price)}
+        </p>
+
+        <div className="absolute inset-x-5 bottom-5 translate-y-0 opacity-100 transition-all duration-300 sm:translate-y-full sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100">
+          <Button
+            type="button"
+            onClick={handleAddToCart}
+            className="h-10 w-full rounded-xl bg-[var(--accent)] font-inter text-sm font-semibold text-[var(--accent-text)] hover:bg-[var(--accent-hover)] active:scale-95"
+          >
+            Add to Cart
+          </Button>
         </div>
       </div>
-    </Link>
+    </article>
   );
-}
-
-function cn(...classes: (string | undefined | false)[]) {
-  return classes.filter(Boolean).join(" ");
 }

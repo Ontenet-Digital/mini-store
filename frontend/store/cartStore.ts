@@ -20,17 +20,19 @@ export const useCartStore = create<CartStore>()(
       addItem: (product, quantity = 1) => {
         set((state) => {
           const existing = state.items.find(
-            (i) => i.productId === product.id
+            (item) => item.productId === product.id
           );
+
           if (existing) {
             return {
-              items: state.items.map((i) =>
-                i.productId === product.id
-                  ? { ...i, quantity: i.quantity + quantity }
-                  : i
+              items: state.items.map((item) =>
+                item.productId === product.id
+                  ? { ...item, quantity: item.quantity + quantity }
+                  : item
               ),
             };
           }
+
           return {
             items: [
               ...state.items,
@@ -41,6 +43,7 @@ export const useCartStore = create<CartStore>()(
                 price: parseFloat(product.price),
                 imageUrl: product.image_url,
                 quantity,
+                categoryName: product.category?.name,
               },
             ],
           };
@@ -49,7 +52,7 @@ export const useCartStore = create<CartStore>()(
 
       removeItem: (productId) => {
         set((state) => ({
-          items: state.items.filter((i) => i.productId !== productId),
+          items: state.items.filter((item) => item.productId !== productId),
         }));
       },
 
@@ -58,19 +61,24 @@ export const useCartStore = create<CartStore>()(
           get().removeItem(productId);
           return;
         }
+
         set((state) => ({
-          items: state.items.map((i) =>
-            i.productId === productId ? { ...i, quantity } : i
+          items: state.items.map((item) =>
+            item.productId === productId ? { ...item, quantity } : item
           ),
         }));
       },
 
       clearCart: () => set({ items: [] }),
 
-      totalItems: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
+      totalItems: () =>
+        get().items.reduce((sum, item) => sum + item.quantity, 0),
 
       subtotal: () =>
-        get().items.reduce((sum, i) => sum + i.price * i.quantity, 0),
+        get().items.reduce(
+          (sum, item) => sum + item.price * item.quantity,
+          0
+        ),
     }),
     {
       name: "mini-store-cart",

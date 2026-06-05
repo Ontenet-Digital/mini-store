@@ -1,12 +1,12 @@
-export default function ProductCardSkeleton() {
+import { Skeleton } from "@/components/ui/skeleton";
+
+export function ProductCardSkeleton() {
   return (
-    <div className="bg-white rounded-2xl border border-[--border] overflow-hidden">
-      <div className="aspect-[4/3] skeleton-shimmer" />
-      <div className="p-4 space-y-2">
-        <div className="h-3 w-16 skeleton-shimmer rounded-md" />
-        <div className="h-4 w-4/5 skeleton-shimmer rounded-md" />
-        <div className="h-4 w-3/5 skeleton-shimmer rounded-md" />
-        <div className="h-5 w-20 skeleton-shimmer rounded-md mt-1" />
+    <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] shadow-card">
+      <Skeleton className="aspect-[4/3] w-full rounded-none bg-[var(--bg-muted)]" />
+      <div className="space-y-3 p-5">
+        <Skeleton className="h-4 w-3/4 bg-[var(--bg-muted)]" />
+        <Skeleton className="h-6 w-1/3 bg-[var(--bg-muted)]" />
       </div>
     </div>
   );
